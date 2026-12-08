@@ -99,6 +99,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
   font-size: 15px; line-height: 1.62; color: var(--fg); max-width: 70ch;
 }
 .comment { margin-top: 6px; padding-left: 2px; font-size: 13.5px; color: var(--dim); }
+.empty-state { padding: 12px 0 22px; color: var(--dim); font-size: 13px; }
 .kv {
   display: grid; grid-template-columns: 96px 1fr; gap: 3px 14px;
   margin-top: 4px; padding-left: 2px; font-size: 15px;

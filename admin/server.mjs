@@ -127,6 +127,29 @@ async function readCollection(dir) {
   return items;
 }
 
+async function saveProjectAtOrder(id, fields) {
+  const current = (await readCollection(PROJECT_DIR))
+    .sort((a, b) => Number(a.order) - Number(b.order) || a.name.localeCompare(b.name))
+    .filter((project) => project.id !== id);
+  const position = Math.max(0, Math.min(current.length, Math.trunc(fields.order) - 1));
+  current.splice(position, 0, { id, ...fields });
+
+  for (let index = 0; index < current.length; index += 1) {
+    const project = current[index];
+    const file = path.join(PROJECT_DIR, `${project.id}.md`);
+    let body = '';
+    if (project.id !== id) {
+      const parsed = parseEntry(await readFile(file, 'utf8'));
+      body = parsed.body;
+    }
+    const updated = { ...project, order: index + 1 };
+    delete updated.id;
+    await writeFile(file, writeEntry(updated) + body);
+  }
+
+  return { id, ...fields, order: position + 1 };
+}
+
 function cleanLog(input, previous = {}) {
   const title = String(input.title ?? previous.title ?? '').trim();
   const summary = String(input.summary ?? previous.summary ?? '').trim();
@@ -152,12 +175,14 @@ function cleanProject(input, previous = {}) {
     throw new Error('invalid status');
   }
   const url = String(input.url ?? previous.url ?? '').trim();
+  const order = Number(input.order ?? previous.order ?? 99);
+  if (!Number.isInteger(order) || order < 1) throw new Error('order must be a whole number from 1');
   const fields = {
     name,
     description,
     stack: String(input.stack ?? previous.stack ?? '').trim(),
     status,
-    order: Number(input.order ?? previous.order ?? 99) || 0,
+    order,
     featured: Boolean(input.featured ?? previous.featured ?? true),
     draft: Boolean(input.draft ?? previous.draft ?? false),
   };
@@ -304,15 +329,15 @@ async function api(req, res, url) {
       const body = await readBody(req);
       const fields = cleanProject(body);
       const entryId = await uniqueId(PROJECT_DIR, slugify(fields.name));
-      await writeFile(path.join(PROJECT_DIR, `${entryId}.md`), writeEntry(fields));
-      return send(res, 201, { id: entryId, ...fields });
+      const saved = await saveProjectAtOrder(entryId, fields);
+      return send(res, 201, saved);
     }
     if (id && validId(id) && req.method === 'PUT') {
       const file = path.join(PROJECT_DIR, `${id}.md`);
       const previous = parseEntry(await readFile(file, 'utf8')).data;
       const fields = cleanProject(await readBody(req), previous);
-      await writeFile(file, writeEntry(fields));
-      return send(res, 200, { id, ...fields });
+      const saved = await saveProjectAtOrder(id, fields);
+      return send(res, 200, saved);
     }
     if (id && validId(id) && req.method === 'DELETE') {
       await unlink(path.join(PROJECT_DIR, `${id}.md`));

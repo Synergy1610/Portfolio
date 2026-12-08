@@ -118,13 +118,8 @@ The workflow builds on every push to `main`, plus nightly and on manual dispatch
 
 - Dark only. There is no light theme and no `prefers-color-scheme` switch; the
   palette is fixed. Paper/print output for the resume is the only light surface.
-- The log currently contains **placeholder entries** beyond the five real ones
-  (shell, Jot v3, writing the site, the skill suite, the subdomain). Edit or delete
-  them in the admin panel — the `24` older titles are invented scaffolding, not
-  facts.
-- `src/content/projects/` also has three `placeholder-*` projects with
-  `featured: false`, so the homepage “view all” button and `/projects/` have
-  something to show. Delete them once you have real projects.
+- Log and project collections are currently empty. Add entries from the local
+  admin panel when you are ready; empty collections are intentional.
 - Projects: the homepage lists only `featured` projects; `/projects/` lists every
   non-draft project, ordered by `order`. The “view all” button appears on the
   homepage whenever something is hidden from it.

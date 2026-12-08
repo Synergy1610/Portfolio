@@ -20,7 +20,7 @@ const latest = entries.slice(0, 4);
 
 const allProjects = (await getCollection('projects'))
   .filter((project) => !project.data.draft)
-  .sort((a, b) => a.data.order - b.data.order);
+  .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
 
 const projects = allProjects.filter((project) => project.data.featured);
 const hasMoreProjects = allProjects.length > projects.length;
@@ -34,7 +34,7 @@ const resumeUpdated = resumeFile?.uploaded
   : site.resumeUpdated;
 ---
 
-<Base title={`${site.handle}@${site.host}:~$`}>
+<Base title="Sooryakiran">
   <div class="wrap">
     <!-- hero -->
     <section class="hero" id="now">
@@ -71,9 +71,13 @@ const resumeUpdated = resumeFile?.uploaded
         </article>
       ))}
 
-      <div class="more">
-        <a href="/log/">view all <b>{entries.length}</b> entries <span class="ar">→</span></a>
-      </div>
+      {entries.length === 0 ? (
+        <p class="empty-state">no log entries yet. add the first one in admin.</p>
+      ) : (
+        <div class="more">
+          <a href="/log/">view all <b>{entries.length}</b> entries <span class="ar">→</span></a>
+        </div>
+      )}
     </section>
 
     <!-- projects -->
@@ -85,6 +89,7 @@ const resumeUpdated = resumeFile?.uploaded
             <ProjectRow project={project} />
           ))}
         </div>
+        {projects.length === 0 && <p class="empty-state">no featured projects yet.</p>}
 
         {hasMoreProjects && (
           <div class="more project-more">

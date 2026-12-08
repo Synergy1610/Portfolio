@@ -165,7 +165,9 @@ $('#log-delete').addEventListener('click', async () => {
 function renderProjects() {
   const list = $('#project-list');
   list.textContent = '';
-  const projects = [...state.projects].sort((a, b) => Number(a.order) - Number(b.order));
+  const projects = [...state.projects].sort((a, b) =>
+    Number(a.order) - Number(b.order) || a.name.localeCompare(b.name)
+  );
   $('#project-count').textContent = `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`;
 
   if (!projects.length) {
@@ -176,9 +178,14 @@ function renderProjects() {
   for (const project of projects) {
     const row = el('button', 'row' + (editingProject === project.id ? ' sel' : ''));
     row.type = 'button';
-    row.append(el('span', 'date', project.status));
+    row.append(el('span', 'date', `#${project.order ?? 0}`));
     row.append(el('span', 'title', project.name + '/'));
-    row.append(el('span', 'badge', project.draft ? 'draft' : ''));
+    row.append(el(
+      'span',
+      `visibility ${project.featured === false ? 'archive-only' : 'on-home'}`,
+      project.featured === false ? 'archive' : 'home',
+    ));
+    row.append(el('span', 'badge', `${project.status}${project.draft ? ' · draft' : ''}`));
     row.addEventListener('click', () => fillProject(project));
     list.append(row);
   }

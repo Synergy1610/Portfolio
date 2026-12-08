@@ -90,7 +90,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px 20px 70px; }
 /* ---------- list ---------- */
 .list { border-top: 1px solid var(--line); min-width: 0; }
 .row {
-  display: grid; grid-template-columns: 88px minmax(0, 1fr) auto;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto;
   gap: 10px; align-items: baseline;
   width: 100%; padding: 8px 8px;
   background: none; border: none; border-bottom: 1px dashed var(--line-soft);
@@ -103,6 +103,11 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px 20px 70px; }
 .row .date { color: var(--dim); font-size: 11.5px; }
 .row .title { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row.sel .title { color: var(--bright); }
+.row .visibility {
+  justify-self: start; padding: 0 4px; border: 1px solid #334238;
+  color: #8fbd8b; font-size: 9.5px; line-height: 1.5;
+}
+.row .visibility.archive-only { border-color: #3a3336; color: var(--dim); }
 .row .badge { color: var(--warm); font-size: 10.5px; border: 1px solid #3a2b2b; padding: 0 5px; }
 .row .badge:empty { border: none; padding: 0; }
 .empty { padding: 14px 8px; color: var(--dim); font-size: 12px; }

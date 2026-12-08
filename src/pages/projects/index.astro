@@ -8,7 +8,7 @@ import site from '../../data/site.json';
 
 const projects = (await getCollection('projects'))
   .filter((project) => !project.data.draft)
-  .sort((a, b) => a.data.order - b.data.order);
+  .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
 ---
 
 <Base
@@ -20,7 +20,9 @@ const projects = (await getCollection('projects'))
     <section class="ahero">
       <Prompt cmd="tree ~/projects -L 1" />
       <div class="count">{projects.length}</div>
-      <div class="comment"># everything kept around · most important first</div>
+      <div class="comment">
+        {projects.length > 0 ? '# everything kept around · most important first' : '# no projects yet · add the first one from admin'}
+      </div>
     </section>
 
     <div class="tree archive-tree">
@@ -28,6 +30,7 @@ const projects = (await getCollection('projects'))
         <ProjectRow project={project} />
       ))}
     </div>
+    {projects.length === 0 && <p class="empty-state">no projects yet.</p>}
 
     <div class="foot">
       <a class="back" href="/">← back to the latest</a>

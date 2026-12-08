@@ -58,7 +58,11 @@ const oldest = entries[entries.length - 1];
     <section class="ahero">
       <Prompt cmd="git log --oneline --all | wc -l" />
       <div class="count">{entries.length}</div>
-      <div class="comment"># every entry since {fmtDate(oldest.data.date)} · newest first</div>
+      <div class="comment">
+        {oldest
+          ? `# every entry since ${fmtDate(oldest.data.date)} · newest first`
+          : '# no entries yet · add the first one from admin'}
+      </div>
     </section>
 
     <div class="since" role="group" aria-label="filter by year">
@@ -68,6 +72,8 @@ const oldest = entries[entries.length - 1];
         <a href="#" data-year={String(year)}>{year}</a>
       ))}
     </div>
+
+    {entries.length === 0 && <p class="empty-state">no log entries yet.</p>}
 
     {groups.map((group) => (
       <div class="month" data-year={String(group.year)}>
