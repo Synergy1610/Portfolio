@@ -53,10 +53,26 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://soorya.runs
         if (!el) return;
 
         function zoneName(date) {
+          var locales = [undefined, 'en-IN', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'en-NZ', 'en-ZA', 'en-SG'];
+
+          for (var i = 0; i < locales.length; i += 1) {
+            try {
+              var parts = new Intl.DateTimeFormat(locales[i], { timeZoneName: 'short' }).formatToParts(date);
+              for (var j = 0; j < parts.length; j += 1) {
+                if (parts[j].type !== 'timeZoneName') continue;
+                var label = parts[j].value;
+                // keep real abbreviations (IST, EST, CET, GMT, UTC…) but skip offsets like GMT+5:30
+                if (label && !/^(GMT|UTC)[+-]\d/.test(label)) return label;
+              }
+            } catch (error) {
+              /* try the next locale */
+            }
+          }
+
           try {
-            var parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(date);
-            for (var i = 0; i < parts.length; i += 1) {
-              if (parts[i].type === 'timeZoneName') return parts[i].value;
+            var parts = new Intl.DateTimeFormat('en', { timeZoneName: 'long' }).formatToParts(date);
+            for (var k = 0; k < parts.length; k += 1) {
+              if (parts[k].type === 'timeZoneName') return parts[k].value;
             }
           } catch (error) {
             return '';

@@ -122,6 +122,9 @@ The workflow builds on every push to `main`, plus nightly and on manual dispatch
   (shell, Jot v3, writing the site, the skill suite, the subdomain). Edit or delete
   them in the admin panel — the `24` older titles are invented scaffolding, not
   facts.
+- `src/content/projects/` also has three `placeholder-*` projects with
+  `featured: false`, so the homepage “view all” button and `/projects/` have
+  something to show. Delete them once you have real projects.
 - Projects: the homepage lists only `featured` projects; `/projects/` lists every
   non-draft project, ordered by `order`. The “view all” button appears on the
   homepage whenever something is hidden from it.
