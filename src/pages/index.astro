@@ -23,6 +23,7 @@ const allProjects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order);
 
 const projects = allProjects.filter((project) => project.data.featured);
+const hasMoreProjects = allProjects.length > projects.length;
 
 const resumeHref = resumeFile?.url
   ? `${resumeFile.url}?v=${encodeURIComponent(resumeFile.uploaded ?? '')}`
@@ -78,17 +79,19 @@ const resumeUpdated = resumeFile?.uploaded
     <!-- projects -->
     <section id="projects">
       <SectionHead title="projects" tail="tree -L 1 ~/projects" />
-      <div class="tree">
-        {projects.map((project, i) => (
-          <ProjectRow project={project} last={i === projects.length - 1} />
-        ))}
-      </div>
-
-      {allProjects.length > projects.length && (
-        <div class="more flat">
-          <a href="/projects/">view all <b>{allProjects.length}</b> projects <span class="ar">→</span></a>
+      <div class={`project-list${hasMoreProjects ? ' has-more' : ''}`}>
+        <div class="tree">
+          {projects.map((project, i) => (
+            <ProjectRow project={project} last={i === projects.length - 1 && !hasMoreProjects} />
+          ))}
         </div>
-      )}
+
+        {hasMoreProjects && (
+          <div class="more project-more">
+            <a href="/projects/">view all <b>{allProjects.length}</b> projects <span class="ar">→</span></a>
+          </div>
+        )}
+      </div>
     </section>
 
     <!-- resume -->

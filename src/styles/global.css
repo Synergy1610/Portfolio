@@ -154,23 +154,37 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 .more a .ar { color: var(--accent); }
 .more.flat { padding-left: 0; }
 .more.flat::before { display: none; }
+.more.project-more { padding-left: 22px; }
+.more.project-more::before { left: 5px; width: 9px; }
 
 /* ---------------- tree (projects) ---------------- */
 .tree { margin-top: 14px; }
 .archive-tree { margin-top: 38px; }
-.trow { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; padding: 9px 0; position: relative; }
-.trow::before {
+.project-list { position: relative; margin-top: 14px; }
+.project-list > .tree { margin-top: 0; }
+.project-list.has-more::before,
+.archive-tree::before {
   content: ""; position: absolute; left: 5px; top: 0; bottom: 0;
   width: 1px; background: var(--graph);
 }
-.trow:last-child::before { height: 1.6em; bottom: auto; }
+.project-list.has-more::before { bottom: 58px; }
+.project-list > .tree,
+.archive-tree { position: relative; }
+.trow { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; padding: 9px 0; position: relative; }
+.project-list:not(.has-more) .trow::before,
+.archive-tree .trow::before {
+  content: ""; position: absolute; left: 5px; top: 0; bottom: 0;
+  width: 1px; background: var(--graph);
+}
+.project-list:not(.has-more) .trow:last-child::before,
+.archive-tree .trow:last-child::before { height: 1.6em; bottom: auto; }
 .tconn { color: var(--graph); font-size: 14px; }
 .tname { font-size: 14.5px; font-weight: 600; color: var(--bright); transition: color .12s; }
 .tname:hover { color: var(--accent); }
 .tmeta { font-size: 12px; color: var(--dim); }
 .st { font-size: 11px; margin-left: 8px; }
 .sh { color: var(--host); }
-.wip { color: #d3b76f; }
+.wip { color: #8fbd8b; }
 .hk { color: #bda0dc; }
 .sv { color: #e6a478; }
 .tdesc { grid-column: 2; margin-top: 3px; font-size: 13px; color: var(--dim); }
