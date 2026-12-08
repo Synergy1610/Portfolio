@@ -1,25 +1,91 @@
 ---
 import contributions from '../data/contributions.json';
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
 const days = [...contributions.days].sort((a, b) => a.date.localeCompare(b.date));
 
-function displayDate(iso) {
-  const [year, month, day] = iso.split('-');
-  return `${day}-${month}-${year}`;
+// github-style calendar: columns are weeks (sunday first), rows are weekdays
+type Day = (typeof days)[number];
+const firstDow = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
+const weeks: (Day | null)[][] = [];
+let week: (Day | null)[] = Array.from({ length: firstDow }, () => null);
+
+for (const day of days) {
+  week.push(day);
+  if (week.length === 7) {
+    weeks.push(week);
+    week = [];
+  }
 }
+if (week.length) {
+  while (week.length < 7) week.push(null);
+  weeks.push(week);
+}
+
+// month labels sit above the column where that month starts
+const months: { col: number; label: string }[] = [];
+weeks.forEach((column, index) => {
+  const present = column.filter((day): day is Day => Boolean(day));
+  if (!present.length) return;
+  const month = Number(present[0].date.slice(5, 7)) - 1;
+
+  if (index === 0) {
+    months.push({ col: index, label: MONTHS[month] });
+    return;
+  }
+
+  const startsHere = present.find((day) => day.date.slice(8) === '01');
+  if (startsHere) {
+    const started = Number(startsHere.date.slice(5, 7)) - 1;
+    if (months[months.length - 1]?.label !== MONTHS[started]) {
+      months.push({ col: index, label: MONTHS[started] });
+    }
+  }
+});
+
+const labels = months.map((month, index) => ({
+  ...month,
+  span: (months[index + 1]?.col ?? weeks.length) - month.col,
+}));
+
+const summary = `${contributions.total} contributions in ${contributions.year}`;
 ---
 
 <div class="heat-wrap">
-  <div
-    class="grid"
-    role="img"
-    aria-label={`${contributions.total} contributions in ${contributions.year}`}
-  >
-    {days.map((d) => (
-      <span class="cell" data-l={d.level} title={`${d.count} on ${displayDate(d.date)}`}></span>
-    ))}
+  <div class="heat">
+    <div
+      class="heat-months"
+      aria-hidden="true"
+      style={`grid-template-columns: repeat(${weeks.length}, 13px)`}
+    >
+      {labels.map((month) => (
+        <span style={`grid-column: ${month.col + 1} / span ${month.span}`}>{month.label}</span>
+      ))}
+    </div>
+
+    <div class="heat-body">
+      <div class="heat-days" aria-hidden="true">
+        <span style="grid-row: 2">mon</span>
+        <span style="grid-row: 4">wed</span>
+        <span style="grid-row: 6">fri</span>
+      </div>
+
+      <div class="grid" role="img" aria-label={summary}>
+        {weeks.map((column) =>
+          column.map((day) =>
+            day ? (
+              <span class="cell" data-l={day.level} data-date={day.date} data-count={day.count}></span>
+            ) : (
+              <span class="cell pad"></span>
+            )
+          )
+        )}
+      </div>
+    </div>
   </div>
 </div>
+
 <div class="legend" aria-hidden="true">
   <span>less</span>
   <span class="cell" data-l="0"></span><span class="cell" data-l="1"></span>
@@ -27,3 +93,58 @@ function displayDate(iso) {
   <span class="cell" data-l="4"></span>
   <span>more</span>
 </div>
+
+<div class="heat-tip" id="heat-tip" role="tooltip" hidden></div>
+
+<script is:inline>
+  (function () {
+    function boot() {
+      var grid = document.querySelector('.heat .grid');
+      var tip = document.getElementById('heat-tip');
+      if (!grid || !tip) return;
+
+      function show(cell) {
+        var count = Number(cell.dataset.count || 0);
+        var date = (cell.dataset.date || '').split('-');
+        var day = date.length === 3 ? date[2] + '-' + date[1] + '-' + date[0] : cell.dataset.date;
+        var noun = count === 1 ? 'contribution' : 'contributions';
+        tip.textContent = count === 0 ? 'no contributions on ' + day : count + ' ' + noun + ' on ' + day;
+        tip.hidden = false;
+
+        var rect = cell.getBoundingClientRect();
+        var width = tip.offsetWidth;
+        var height = tip.offsetHeight;
+        var left = Math.max(8, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 8));
+        var top = rect.top - height - 8;
+        if (top < 8) top = rect.bottom + 8;
+
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+      }
+
+      function hide() {
+        tip.hidden = true;
+      }
+
+      grid.addEventListener('pointerover', function (event) {
+        var cell = event.target.closest('.cell');
+        if (cell && cell.dataset.date) show(cell);
+      });
+
+      grid.addEventListener('pointerout', function (event) {
+        var cell = event.target.closest('.cell');
+        if (cell && (!event.relatedTarget || !cell.contains(event.relatedTarget))) hide();
+      });
+
+      window.addEventListener('scroll', hide, { passive: true });
+      window.addEventListener('resize', hide);
+      grid.addEventListener('pointerdown', hide);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+  })();
+</script>

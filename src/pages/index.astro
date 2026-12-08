@@ -102,9 +102,9 @@ const resumeHref = resumeFile?.url
       <SectionHead title="resume" tail={resumeFile ? 'pdf · 1 page' : '1 page'} />
       <div class="remote">
         <div><span class="rk">file</span><span class="rv">{resumeFile ? 'resume.pdf' : 'resume.html'}</span> <span class="d">· updated {site.resumeUpdated}</span></div>
-        <div>
+        <div class="resume-row">
+          <a class="open-link" href="/resume/">→ open</a>
           {resumeHref && <a class="read" href={resumeHref} download={resumeFile.name}>↓ download</a>}
-          <a class="read" href="/resume/">→ open</a>
         </div>
       </div>
     </section>

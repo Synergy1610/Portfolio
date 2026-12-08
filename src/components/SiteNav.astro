@@ -11,7 +11,7 @@ const items = [
   { id: 'now', label: 'now', href: '/#now' },
   { id: 'log', label: 'log', href: active === 'log' ? '/log/' : '/#log' },
   { id: 'projects', label: 'projects', href: '/#projects' },
-  { id: 'resume', label: 'resume', href: '/resume/' },
+  { id: 'resume', label: 'resume', href: active === 'resume' ? '/resume/' : '/#resume' },
 ];
 ---
 
@@ -49,6 +49,8 @@ const items = [
       var end = document.getElementById('contributions');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var frame = 0;
+      var lockTimer = 0;
+      var lockUntil = 0;
 
       function mark(id) {
         links.forEach(function (link) {
@@ -66,12 +68,22 @@ const items = [
 
       function spy() {
         frame = 0;
+        // while a tab-triggered scroll is running, keep the clicked tab lit
+        if (Date.now() < lockUntil) return;
         var y = window.scrollY + headOffset();
         var id = '';
         sections.forEach(function (section) {
           if (y >= section.el.getBoundingClientRect().top + window.scrollY) id = section.link.dataset.sec;
         });
         if (end && y >= end.getBoundingClientRect().top + window.scrollY) id = '';
+
+        // the last section can be too short to reach the top; when the page is
+        // at its end, keep the last tab lit instead of the one before it
+        var doc = document.documentElement;
+        if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
+          id = sections[sections.length - 1].link.dataset.sec;
+        }
+
         mark(id);
       }
 
@@ -79,11 +91,24 @@ const items = [
         if (!frame) frame = window.requestAnimationFrame(spy);
       }
 
+      function holdLock(ms) {
+        lockUntil = Date.now() + ms;
+        clearTimeout(lockTimer);
+        lockTimer = setTimeout(releaseLock, ms);
+      }
+
+      function releaseLock() {
+        lockUntil = 0;
+        clearTimeout(lockTimer);
+        spy();
+      }
+
       function goTo(id) {
         var target = document.getElementById(id);
         if (!target) return false;
-        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
         mark(id);
+        holdLock(1800);
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
         if (history.replaceState) history.replaceState(null, '', '#' + id);
         return true;
       }
@@ -102,11 +127,25 @@ const items = [
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onScroll);
       window.addEventListener('load', onScroll);
+      window.addEventListener('scrollend', function () {
+        if (lockUntil) releaseLock();
+      }, { passive: true });
+      ['wheel', 'touchstart', 'keydown'].forEach(function (type) {
+        window.addEventListener(type, function () {
+          lockUntil = 0;
+        }, { passive: true });
+      });
       window.addEventListener('hashchange', function () {
         var id = location.hash.slice(1);
         if (id) goTo(id);
         else onScroll();
       });
+
+      var start = location.hash.slice(1);
+      if (start && sections.some(function (section) { return section.link.dataset.sec === start; })) {
+        mark(start);
+        holdLock(1000);
+      }
 
       spy();
     }
