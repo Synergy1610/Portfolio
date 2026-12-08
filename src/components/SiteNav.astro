@@ -18,7 +18,10 @@ const items = [
 <header class="bar">
   <div class="wrap bar-in">
     <a class="prompt" href="/"><span class="u">{site.handle}</span><span class="d">@</span><span class="h">{site.host}</span><span class="d">:~$</span></a>
-    <nav aria-label="sections">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-sections" aria-label="Open navigation">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="site-sections" aria-label="sections">
       {items.map((item) => (
         <a
           href={item.href}
@@ -37,6 +40,42 @@ const items = [
     function boot() {
       var nav = document.querySelector('.bar-in nav');
       if (!nav) return;
+
+      var bar = document.querySelector('.bar');
+      var toggle = document.querySelector('.menu-toggle');
+      var mobileMenu = window.matchMedia('(max-width: 600px)');
+
+      function closeMenu() {
+        if (!bar || !toggle) return;
+        bar.classList.remove('menu-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open navigation');
+      }
+
+      if (bar && toggle) {
+        toggle.addEventListener('click', function () {
+          var open = !bar.classList.contains('menu-open');
+          bar.classList.toggle('menu-open', open);
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+        });
+
+        nav.addEventListener('click', function (event) {
+          if (event.target.closest('a')) closeMenu();
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') closeMenu();
+        });
+
+        document.addEventListener('click', function (event) {
+          if (!bar.contains(event.target)) closeMenu();
+        });
+
+        mobileMenu.addEventListener('change', function () {
+          closeMenu();
+        });
+      }
 
       var links = Array.prototype.slice.call(nav.querySelectorAll('a[data-sec]'));
       var sections = [];

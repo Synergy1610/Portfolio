@@ -67,6 +67,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
   gap: 16px; height: 44px; font-size: 13px;
 }
 .bar-in .prompt { white-space: nowrap; }
+.menu-toggle { display: none; }
 .bar-in nav { display: flex; gap: 2px; }
 .bar-in nav a {
   padding: 2px 8px; border: 1px solid transparent;
@@ -380,6 +381,72 @@ a.rv:hover { color: var(--accent); }
   .legend { justify-content: flex-start; }
   .footer { padding-bottom: 110px; }
   .resume-contact { gap: 4px 12px; }
+}
+
+@media (max-width: 600px) {
+  .wrap { padding-right: 16px; padding-left: 16px; }
+
+  .bar-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 0 10px;
+    padding: 7px 0;
+  }
+  .bar-in .prompt { min-width: 0; font-size: 12px; }
+  .menu-toggle {
+    display: flex; grid-column: 2; grid-row: 1;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; width: 42px; height: 40px; padding: 0;
+    border: 1px solid var(--line); background: #100e0f; color: var(--fg);
+    cursor: pointer;
+  }
+  .menu-toggle span { display: block; width: 17px; height: 1px; background: currentColor; transition: transform .14s, opacity .14s; }
+  .bar.menu-open .menu-toggle span:first-child { transform: translateY(5px) rotate(45deg); }
+  .bar.menu-open .menu-toggle span:nth-child(2) { opacity: 0; }
+  .bar.menu-open .menu-toggle span:last-child { transform: translateY(-5px) rotate(-45deg); }
+  .bar-in nav {
+    display: none; grid-column: 1 / -1; grid-row: 2;
+    width: auto; margin-top: 7px; padding-top: 5px;
+    flex-direction: column; align-items: stretch; gap: 2px;
+    border-top: 1px solid var(--line);
+  }
+  .bar.menu-open .bar-in nav { display: flex; }
+  .bar-in nav a { min-height: 40px; padding: 8px 9px; }
+  .bar-in .clock { display: none; }
+
+  .hero { padding-top: 28px; }
+  .who { font-size: clamp(22px, 7vw, 28px); overflow-wrap: anywhere; }
+  .bio { font-size: 14px; }
+  .kv { grid-template-columns: 76px minmax(0, 1fr); gap: 3px 10px; font-size: 13px; }
+  .sect { align-items: baseline; gap: 8px; font-size: 16px; }
+  .sect .tail { max-width: 52%; font-size: 10px; overflow-wrap: anywhere; }
+  .log { margin-top: 40px; }
+  .commit { padding-left: 17px; }
+  .commit p { font-size: 13px; overflow-wrap: anywhere; }
+  .more { padding-left: 17px; }
+  .more.project-more { padding-left: 24px; }
+  .more.project-more::before { left: 5px; width: 19px; }
+  .trow { grid-template-columns: 26px minmax(0, 1fr); }
+  .trow > div { min-width: 0; }
+  .tname { overflow-wrap: anywhere; }
+  .tdesc { font-size: 12px; overflow-wrap: anywhere; }
+  .remote { overflow-wrap: anywhere; }
+  .remote .rk { width: 7ch; }
+  .resume-row { flex-wrap: wrap; }
+  .resume-name { overflow-wrap: anywhere; }
+  .resume-summary, .rentry .rbody { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 360px) {
+  .wrap { padding-right: 13px; padding-left: 13px; }
+  .bar-in .prompt { font-size: 11px; }
+  .sect { font-size: 15px; }
+  .sect .tail { font-size: 9px; }
+  .commit .chead { gap: 3px 8px; font-size: 11px; }
+  .commit h3 { overflow-wrap: anywhere; }
+  .resume-contact { flex-direction: column; align-items: flex-start; }
+  .resume-contact .sep { display: none; }
 }
 
 /* ============================================================
