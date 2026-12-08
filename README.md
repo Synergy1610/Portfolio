@@ -14,7 +14,7 @@ soorya@runs-on.dev:~$ git log --graph --decorate -n 4
 - plain CSS, one global stylesheet (`src/styles/global.css`)
 - JetBrains Mono via `@fontsource`
 - no client framework; ~40 lines of vanilla JS for the clock, the archive filter
-  and the accordion
+  and the accordion, plus a small scroll-spy and heatmap tooltip
 
 ## Local
 
@@ -65,7 +65,7 @@ draft: false
 ```
 
 `summary` is the whole entry. Backticks become `<code>`. Drafts are hidden from the
-site and from the RSS feed.
+site and the archive.
 
 Projects:
 
@@ -77,6 +77,7 @@ url: "https://github.com/Synergy1610/Jot"
 stack: "qt6/qml · rust · kotlin"
 status: "shipped"   # shipped | wip | hackathon | shelved
 order: 1
+featured: true      # false keeps it on /projects/ but off the homepage
 draft: false
 ---
 ```
@@ -121,6 +122,11 @@ The workflow builds on every push to `main`, plus nightly and on manual dispatch
   (shell, Jot v3, writing the site, the skill suite, the subdomain). Edit or delete
   them in the admin panel — the `24` older titles are invented scaffolding, not
   facts.
-- RSS: `/rss.xml`, entries link to anchors on `/log/`.
+- Projects: the homepage lists only `featured` projects; `/projects/` lists every
+  non-draft project, ordered by `order`. The “view all” button appears on the
+  homepage whenever something is hidden from it.
+- No RSS. The clock in the header is the visitor's local time, rendered client-side
+  (the static HTML shows `--:--` until the script runs).
 - Resume: `/resume/` is generated from `resume.json` and has print styles; the
-  button calls `window.print()` for a clean PDF.
+  button calls `window.print()` for a clean PDF. The homepage date is the uploaded
+  PDF's date when there is one, otherwise `site.resumeUpdated` (DD-MM-YYYY).

@@ -5,5 +5,6 @@ url: "https://github.com/Synergy1610/Jot"
 stack: "qt6/qml · rust · kotlin"
 status: "shipped"
 order: 1
+featured: true
 draft: false
 ---

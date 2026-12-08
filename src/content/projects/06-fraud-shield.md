@@ -5,5 +5,6 @@ url: "https://github.com/Synergy1610/Fraud-Shield"
 stack: "typescript"
 status: "hackathon"
 order: 6
+featured: true
 draft: false
 ---

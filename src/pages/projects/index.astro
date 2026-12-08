@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Prompt from '../../components/Prompt.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import site from '../../data/site.json';
+
+const projects = (await getCollection('projects'))
+  .filter((project) => !project.data.draft)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title={`${site.handle}@${site.host}:~$ tree ~/projects`}
+  description="Every project, most important first."
+  active="projects"
+>
+  <div class="wrap">
+    <section class="ahero">
+      <Prompt cmd="tree ~/projects -L 1" />
+      <div class="count">{projects.length}</div>
+      <div class="comment"># everything kept around · most important first</div>
+    </section>
+
+    <div class="tree archive-tree">
+      {projects.map((project, i) => (
+        <ProjectRow project={project} last={i === projects.length - 1} />
+      ))}
+    </div>
+
+    <div class="foot">
+      <a class="back" href="/">← back to the latest</a>
+      <SiteFooter />
+    </div>
+  </div>
+</Base>

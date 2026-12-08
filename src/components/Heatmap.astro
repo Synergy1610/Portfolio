@@ -65,12 +65,6 @@ const summary = `${contributions.total} contributions in ${contributions.year}`;
     </div>
 
     <div class="heat-body">
-      <div class="heat-days" aria-hidden="true">
-        <span style="grid-row: 2">mon</span>
-        <span style="grid-row: 4">wed</span>
-        <span style="grid-row: 6">fri</span>
-      </div>
-
       <div class="grid" role="img" aria-label={summary}>
         {weeks.map((column) =>
           column.map((day) =>

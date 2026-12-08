@@ -5,6 +5,7 @@ import Prompt from '../components/Prompt.astro';
 import SectionHead from '../components/SectionHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Heatmap from '../components/Heatmap.astro';
+import ProjectRow from '../components/ProjectRow.astro';
 import site from '../data/site.json';
 import now from '../data/now.json';
 import resumeFile from '../data/resumeFile.json';
@@ -17,20 +18,19 @@ const entries = (await getCollection('log'))
 
 const latest = entries.slice(0, 4);
 
-const projects = (await getCollection('projects'))
+const allProjects = (await getCollection('projects'))
   .filter((project) => !project.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
 
-const statusClass: Record<string, string> = {
-  shipped: 'sh',
-  wip: 'wip',
-  hackathon: 'hk',
-  shelved: 'sv',
-};
+const projects = allProjects.filter((project) => project.data.featured);
 
 const resumeHref = resumeFile?.url
   ? `${resumeFile.url}?v=${encodeURIComponent(resumeFile.uploaded ?? '')}`
   : null;
+
+const resumeUpdated = resumeFile?.uploaded
+  ? fmtDate(new Date(resumeFile.uploaded))
+  : site.resumeUpdated;
 ---
 
 <Base title={`${site.handle}@${site.host}:~$`}>
@@ -80,28 +80,22 @@ const resumeHref = resumeFile?.url
       <SectionHead title="projects" tail="tree -L 1 ~/projects" />
       <div class="tree">
         {projects.map((project, i) => (
-          <div class="trow">
-            <span class="tconn">{i === projects.length - 1 ? '└──' : '├──'}</span>
-            <div>
-              {project.data.url ? (
-                <a class="tname" href={project.data.url} target="_blank" rel="noopener">{project.data.name}/</a>
-              ) : (
-                <span class="tname">{project.data.name}/</span>
-              )}
-              <span class={`st ${statusClass[project.data.status] ?? 'sh'}`}>[{project.data.status}]</span>
-              {project.data.stack && <div class="tmeta">{project.data.stack}</div>}
-              <div class="tdesc">{project.data.description}</div>
-            </div>
-          </div>
+          <ProjectRow project={project} last={i === projects.length - 1} />
         ))}
       </div>
+
+      {allProjects.length > projects.length && (
+        <div class="more flat">
+          <a href="/projects/">view all <b>{allProjects.length}</b> projects <span class="ar">→</span></a>
+        </div>
+      )}
     </section>
 
     <!-- resume -->
     <section id="resume">
       <SectionHead title="resume" tail={resumeFile ? 'pdf · 1 page' : '1 page'} />
       <div class="remote">
-        <div><span class="rk">file</span><span class="rv">{resumeFile ? 'resume.pdf' : 'resume.html'}</span> <span class="d">· updated {site.resumeUpdated}</span></div>
+        <div><span class="rk">file</span><span class="rv">{resumeFile ? 'resume.pdf' : 'resume'}</span> <span class="d">· updated {resumeUpdated}</span></div>
         <div class="resume-row">
           <a class="open-link" href="/resume/">→ open</a>
           {resumeHref && <a class="read" href={resumeHref} download={resumeFile.name}>↓ download</a>}

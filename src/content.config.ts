@@ -21,6 +21,7 @@ const projects = defineCollection({
     stack: z.string().default(''),
     status: z.enum(['shipped', 'wip', 'hackathon', 'shelved']).default('shipped'),
     order: z.number().default(0),
+    featured: z.boolean().default(true),
     draft: z.boolean().default(false),
   }),
 });

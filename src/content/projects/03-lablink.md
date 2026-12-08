@@ -5,5 +5,6 @@ url: "https://github.com/Synergy1610/LabLink"
 stack: "node · express · sqlite"
 status: "hackathon"
 order: 3
+featured: true
 draft: false
 ---

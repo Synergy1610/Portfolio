@@ -158,6 +158,7 @@ function cleanProject(input, previous = {}) {
     stack: String(input.stack ?? previous.stack ?? '').trim(),
     status,
     order: Number(input.order ?? previous.order ?? 99) || 0,
+    featured: Boolean(input.featured ?? previous.featured ?? true),
     draft: Boolean(input.draft ?? previous.draft ?? false),
   };
   if (url) fields.url = url;
@@ -229,6 +230,9 @@ async function getState() {
 
   log.sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.title.localeCompare(b.title));
   projects.sort((a, b) => Number(a.order) - Number(b.order) || a.name.localeCompare(b.name));
+  projects.forEach((project) => {
+    project.featured = project.featured !== false;
+  });
 
   return { log, projects, now, site, resumeFile };
 }
@@ -369,6 +373,9 @@ async function api(req, res, url) {
   if (resource === 'site' && req.method === 'PUT') {
     const body = await readBody(req);
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('expected an object');
+    if (body.resumeUpdated && !/^\d{2}-\d{2}-\d{4}$/.test(String(body.resumeUpdated))) {
+      throw new Error('resume updated must be DD-MM-YYYY');
+    }
     await writeJson('site.json', body);
     return send(res, 200, body);
   }

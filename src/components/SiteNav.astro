@@ -2,7 +2,7 @@
 import site from '../data/site.json';
 
 interface Props {
-  active?: 'log' | 'resume' | '';
+  active?: 'log' | 'projects' | 'resume' | '';
 }
 
 const { active = '' } = Astro.props;
@@ -10,7 +10,7 @@ const { active = '' } = Astro.props;
 const items = [
   { id: 'now', label: 'now', href: '/#now' },
   { id: 'log', label: 'log', href: active === 'log' ? '/log/' : '/#log' },
-  { id: 'projects', label: 'projects', href: '/#projects' },
+  { id: 'projects', label: 'projects', href: active === 'projects' ? '/projects/' : '/#projects' },
   { id: 'resume', label: 'resume', href: active === 'resume' ? '/resume/' : '/#resume' },
 ];
 ---
@@ -28,7 +28,7 @@ const items = [
         >{item.label}</a>
       ))}
     </nav>
-    <span class="clock"><span id="clock">--:--</span> IST</span>
+    <span class="clock" title="your local time"><span id="clock">--:--</span> <span id="clock-zone" class="zone"></span></span>
   </div>
 </header>
 

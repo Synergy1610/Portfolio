@@ -5,5 +5,6 @@ url: "https://github.com/Synergy1610/Retail-repeat-demand"
 stack: "python · sklearn"
 status: "hackathon"
 order: 5
+featured: true
 draft: false
 ---

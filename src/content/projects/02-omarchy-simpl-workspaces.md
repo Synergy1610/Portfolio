@@ -5,5 +5,6 @@ url: "https://github.com/Synergy1610/omarchy-simpl-workspaces"
 stack: "qml · quickshell"
 status: "wip"
 order: 2
+featured: true
 draft: false
 ---

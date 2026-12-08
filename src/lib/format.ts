@@ -30,10 +30,6 @@ export function shortHash(id: string): string {
   return createHash('sha1').update(id).digest('hex').slice(0, 7);
 }
 
-export function plain(text: string): string {
-  return text.replace(/[`*_]/g, '');
-}
-
 /** escape HTML, then render `inline code` spans */
 export function inline(text: string): string {
   return text

@@ -116,6 +116,7 @@
             <input type="number" name="order" min="0" step="1">
           </label>
         </div>
+        <label class="check"><input type="checkbox" name="featured" checked> show on homepage</label>
         <label class="check"><input type="checkbox" name="draft"> draft (hidden from the site)</label>
 
         <div class="form-actions">
@@ -187,7 +188,7 @@
       <label>bio<textarea id="site-bio" rows="4"></textarea></label>
       <div class="two">
         <label>email<input type="text" id="site-email"></label>
-        <label>resume updated<input type="text" id="site-resume-updated" placeholder="12-2026"></label>
+        <label>resume updated<input type="text" id="site-resume-updated" placeholder="01-12-2026" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" maxlength="10"></label>
       </div>
       <div class="two">
         <label>github<input type="text" id="site-github"></label>

@@ -194,6 +194,7 @@ function fillProject(project, focus = false) {
   form.elements.url.value = project ? project.url ?? '' : '';
   form.elements.status.value = project ? project.status : 'shipped';
   form.elements.order.value = project ? project.order ?? 99 : (Math.max(0, ...state.projects.map((p) => Number(p.order) || 0)) + 1);
+  form.elements.featured.checked = project ? project.featured !== false : true;
   form.elements.draft.checked = project ? Boolean(project.draft) : false;
   $('#project-delete').hidden = !project;
   renderProjects();
@@ -213,6 +214,7 @@ $('#project-form').addEventListener('submit', async (event) => {
     url: form.elements.url.value,
     status: form.elements.status.value,
     order: Number(form.elements.order.value) || 0,
+    featured: form.elements.featured.checked,
     draft: form.elements.draft.checked,
   };
 

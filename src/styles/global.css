@@ -81,6 +81,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 .bar-in nav a.on { color: var(--accent); border-color: #3a3034; background: #141113; }
 .bar-in nav a.on::before { color: var(--accent); }
 .bar-in .clock { color: var(--dim); font-size: 12px; white-space: nowrap; }
+.bar-in .clock .zone { color: #5f585b; }
 
 /* ---------------- hero ---------------- */
 .hero { padding: 48px 0 4px; }
@@ -151,9 +152,12 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 .more a:hover { border-color: var(--accent); color: var(--accent); background: #171315; }
 .more a b { color: var(--accent); font-weight: 400; }
 .more a .ar { color: var(--accent); }
+.more.flat { padding-left: 0; }
+.more.flat::before { display: none; }
 
 /* ---------------- tree (projects) ---------------- */
 .tree { margin-top: 14px; }
+.archive-tree { margin-top: 38px; }
 .trow { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; padding: 9px 0; position: relative; }
 .trow::before {
   content: ""; position: absolute; left: 5px; top: 0; bottom: 0;
@@ -194,16 +198,11 @@ a.rv:hover { color: var(--accent); }
 .heat-wrap { overflow-x: auto; padding: 16px 0 2px; }
 .heat { width: max-content; }
 .heat-months {
-  display: grid; height: 17px; margin-left: 30px;
+  display: grid; height: 17px;
   font-size: 10.5px; line-height: 1; color: var(--dim);
 }
 .heat-months span { white-space: nowrap; }
 .heat-body { display: flex; gap: 8px; }
-.heat-days {
-  display: grid; grid-template-rows: repeat(7, 10px); row-gap: 3px;
-  width: 22px; font-size: 9.5px; line-height: 10px; color: var(--dim);
-}
-.heat-days span { display: block; }
 .grid {
   display: grid; grid-auto-flow: column;
   grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px;

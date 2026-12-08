@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  last?: boolean;
+}
+
+const { project, last = false } = Astro.props;
+
+const statusClass: Record<string, string> = {
+  shipped: 'sh',
+  wip: 'wip',
+  hackathon: 'hk',
+  shelved: 'sv',
+};
+---
+
+<div class="trow">
+  <span class="tconn">{last ? '└──' : '├──'}</span>
+  <div>
+    {project.data.url ? (
+      <a class="tname" href={project.data.url} target="_blank" rel="noopener">{project.data.name}/</a>
+    ) : (
+      <span class="tname">{project.data.name}/</span>
+    )}
+    <span class={`st ${statusClass[project.data.status] ?? 'sh'}`}>[{project.data.status}]</span>
+    {project.data.stack && <div class="tmeta">{project.data.stack}</div>}
+    <div class="tdesc">{project.data.description}</div>
+  </div>
+</div>
