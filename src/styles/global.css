@@ -171,8 +171,8 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 .st { font-size: 11px; margin-left: 8px; }
 .sh { color: var(--host); }
 .wip { color: var(--warm); }
-.hk { color: var(--lav); }
-.sv { color: var(--dim); }
+.hk { color: #d6b4ff; }
+.sv { color: #e6a478; }
 .tdesc { grid-column: 2; margin-top: 3px; font-size: 13px; color: var(--dim); }
 
 /* ---------------- resume / remote ---------------- */
