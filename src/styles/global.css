@@ -66,7 +66,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
   display: flex; align-items: center; justify-content: space-between;
   max-width: 900px; gap: 16px; height: 44px; font-size: 13px;
 }
-.bar-in .prompt { white-space: nowrap; }
+.bar-in .prompt { white-space: nowrap; transform: translateX(-10px); }
 .menu-toggle { display: none; }
 .bar-in nav { display: flex; gap: 2px; margin-left: auto; }
 .bar-in nav a {
@@ -81,7 +81,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 .bar-in nav a:hover { color: var(--bright); background: #121011; }
 .bar-in nav a.on { color: var(--accent); border-color: #3a3034; background: #141113; }
 .bar-in nav a.on::before { color: var(--accent); }
-.bar-in .clock { color: var(--dim); font-size: 12px; white-space: nowrap; }
+.bar-in .clock { color: var(--dim); font-size: 12px; white-space: nowrap; transform: translateX(10px); }
 .bar-in .clock .zone { color: #5f585b; }
 
 /* ---------------- hero ---------------- */
@@ -368,6 +368,7 @@ a.rv:hover { color: var(--accent); }
    ============================================================ */
 @media (max-width: 700px) {
   .bar-in { height: auto; flex-wrap: wrap; padding: 9px 0 8px; gap: 4px 14px; }
+  .bar-in .prompt { transform: none; }
   .bar-in nav { order: 3; width: 100%; gap: 4px; margin: 0; font-size: 12px; }
   .bar-in nav a { padding: 2px 6px; }
   .bar-in .clock { display: none; }
