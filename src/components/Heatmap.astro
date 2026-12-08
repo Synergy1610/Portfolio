@@ -2,6 +2,11 @@
 import contributions from '../data/contributions.json';
 
 const days = [...contributions.days].sort((a, b) => a.date.localeCompare(b.date));
+
+function displayDate(iso) {
+  const [year, month, day] = iso.split('-');
+  return `${day}-${month}-${year}`;
+}
 ---
 
 <div class="heat-wrap">
@@ -11,7 +16,7 @@ const days = [...contributions.days].sort((a, b) => a.date.localeCompare(b.date)
     aria-label={`${contributions.total} contributions in ${contributions.year}`}
   >
     {days.map((d) => (
-      <span class="cell" data-l={d.level} title={`${d.count} on ${d.date}`}></span>
+      <span class="cell" data-l={d.level} title={`${d.count} on ${displayDate(d.date)}`}></span>
     ))}
   </div>
 </div>
