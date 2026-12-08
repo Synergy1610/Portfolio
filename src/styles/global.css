@@ -170,8 +170,8 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 .tmeta { font-size: 12px; color: var(--dim); }
 .st { font-size: 11px; margin-left: 8px; }
 .sh { color: var(--host); }
-.wip { color: var(--warm); }
-.hk { color: #d6b4ff; }
+.wip { color: #d3b76f; }
+.hk { color: #bda0dc; }
 .sv { color: #e6a478; }
 .tdesc { grid-column: 2; margin-top: 3px; font-size: 13px; color: var(--dim); }
 
