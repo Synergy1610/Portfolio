@@ -64,7 +64,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 }
 .bar-in {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; height: 44px; font-size: 13px;
+  max-width: 1440px; gap: 16px; height: 44px; font-size: 13px;
 }
 .bar-in .prompt { white-space: nowrap; }
 .menu-toggle { display: none; }
