@@ -10,7 +10,7 @@
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readFile, writeFile, readdir, unlink, stat } from 'node:fs/promises';
+import { readFile, writeFile, readdir, unlink, stat, mkdir, rm } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
@@ -20,6 +20,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOG_DIR = path.join(ROOT, 'src', 'content', 'log');
 const PROJECT_DIR = path.join(ROOT, 'src', 'content', 'projects');
 const DATA_DIR = path.join(ROOT, 'src', 'data');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const RESUME_FILE = path.join(PUBLIC_DIR, 'resume.pdf');
 const UI_DIR = path.join(ROOT, 'admin', 'public');
 const PORT = Number(process.env.ADMIN_PORT || 4322);
 const HOST = '127.0.0.1';
@@ -184,6 +186,24 @@ function readBody(req) {
   });
 }
 
+function readRaw(req, limit = 12 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(new Error('file too large (max 12 MB)'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
 function send(res, status, payload, type = 'application/json; charset=utf-8') {
   const body = typeof payload === 'string' || Buffer.isBuffer(payload) ? payload : JSON.stringify(payload);
   res.writeHead(status, {
@@ -199,18 +219,18 @@ function send(res, status, payload, type = 'application/json; charset=utf-8') {
 /* ------------------------------------------------------------------ */
 
 async function getState() {
-  const [log, projects, now, resume, site] = await Promise.all([
+  const [log, projects, now, site, resumeFile] = await Promise.all([
     readCollection(LOG_DIR),
     readCollection(PROJECT_DIR),
     readJson('now.json', []),
-    readJson('resume.json', {}),
     readJson('site.json', {}),
+    readJson('resumeFile.json', null),
   ]);
 
   log.sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.title.localeCompare(b.title));
   projects.sort((a, b) => Number(a.order) - Number(b.order) || a.name.localeCompare(b.name));
 
-  return { log, projects, now, resume, site };
+  return { log, projects, now, site, resumeFile };
 }
 
 async function publish() {
@@ -307,10 +327,49 @@ async function api(req, res, url) {
     return send(res, 200, rows);
   }
 
-  if ((resource === 'resume' || resource === 'site') && req.method === 'PUT') {
+  if (resource === 'resume-file') {
+    if (req.method === 'PUT') {
+      const body = await readRaw(req);
+      if (body.length < 5 || body.subarray(0, 5).toString('latin1') !== '%PDF-') {
+        throw new Error('that file is not a pdf');
+      }
+
+      const header = req.headers['x-filename'];
+      let name = 'resume.pdf';
+      if (typeof header === 'string' && header) {
+        try {
+          name = decodeURIComponent(header);
+        } catch {
+          name = header;
+        }
+        name = path.basename(name).replace(/[^\w.\- ]+/g, '').trim().slice(0, 120) || 'resume.pdf';
+        if (!/\.pdf$/i.test(name)) name += '.pdf';
+      }
+
+      await mkdir(PUBLIC_DIR, { recursive: true });
+      await writeFile(RESUME_FILE, body);
+
+      const meta = {
+        name,
+        size: body.length,
+        uploaded: new Date().toISOString(),
+        url: '/resume.pdf',
+      };
+      await writeJson('resumeFile.json', meta);
+      return send(res, 200, meta);
+    }
+
+    if (req.method === 'DELETE') {
+      await rm(RESUME_FILE, { force: true });
+      await writeJson('resumeFile.json', null);
+      return send(res, 200, { removed: true });
+    }
+  }
+
+  if (resource === 'site' && req.method === 'PUT') {
     const body = await readBody(req);
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('expected an object');
-    await writeJson(resource === 'resume' ? 'resume.json' : 'site.json', body);
+    await writeJson('site.json', body);
     return send(res, 200, body);
   }
 

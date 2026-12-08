@@ -6,18 +6,115 @@ interface Props {
 }
 
 const { active = '' } = Astro.props;
-const logHref = active === 'log' ? '/log/' : '/#log';
+
+const items = [
+  { id: 'now', label: 'now', href: '/#now' },
+  { id: 'log', label: 'log', href: active === 'log' ? '/log/' : '/#log' },
+  { id: 'projects', label: 'projects', href: '/#projects' },
+  { id: 'resume', label: 'resume', href: '/resume/' },
+];
 ---
 
 <header class="bar">
   <div class="wrap bar-in">
     <a class="prompt" href="/"><span class="u">{site.handle}</span><span class="d">@</span><span class="h">{site.host}</span><span class="d">:~$</span></a>
-    <nav>
-      <a href="/#now">now</a>
-      <a class={active === 'log' ? 'on' : ''} href={logHref}><span class="star">*</span> log</a>
-      <a href="/#projects">projects</a>
-      <a class={active === 'resume' ? 'on' : ''} href="/resume/">resume</a>
+    <nav aria-label="sections">
+      {items.map((item) => (
+        <a
+          href={item.href}
+          data-sec={item.id}
+          class={active === item.id ? 'on' : ''}
+          aria-current={active === item.id ? 'location' : undefined}
+        >{item.label}</a>
+      ))}
     </nav>
     <span class="clock"><span id="clock">--:--</span> IST</span>
   </div>
 </header>
+
+<script is:inline>
+  (function () {
+    function boot() {
+      var nav = document.querySelector('.bar-in nav');
+      if (!nav) return;
+
+      var links = Array.prototype.slice.call(nav.querySelectorAll('a[data-sec]'));
+      var sections = [];
+      links.forEach(function (link) {
+        var el = document.getElementById(link.dataset.sec);
+        if (el) sections.push({ link: link, el: el });
+      });
+      if (!sections.length) return;
+
+      var end = document.getElementById('contributions');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var frame = 0;
+
+      function mark(id) {
+        links.forEach(function (link) {
+          var on = link.dataset.sec === id;
+          link.classList.toggle('on', on);
+          if (on) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }
+
+      function headOffset() {
+        var pad = parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        return pad + 6;
+      }
+
+      function spy() {
+        frame = 0;
+        var y = window.scrollY + headOffset();
+        var id = '';
+        sections.forEach(function (section) {
+          if (y >= section.el.getBoundingClientRect().top + window.scrollY) id = section.link.dataset.sec;
+        });
+        if (end && y >= end.getBoundingClientRect().top + window.scrollY) id = '';
+        mark(id);
+      }
+
+      function onScroll() {
+        if (!frame) frame = window.requestAnimationFrame(spy);
+      }
+
+      function goTo(id) {
+        var target = document.getElementById(id);
+        if (!target) return false;
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        mark(id);
+        if (history.replaceState) history.replaceState(null, '', '#' + id);
+        return true;
+      }
+
+      links.forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          var href = link.getAttribute('href') || '';
+          if (href.charAt(0) === '#') {
+            if (goTo(href.slice(1))) event.preventDefault();
+            return;
+          }
+          if (href.indexOf('/#') === 0 && goTo(href.slice(2))) event.preventDefault();
+        });
+      });
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      window.addEventListener('load', onScroll);
+      window.addEventListener('hashchange', function () {
+        var id = location.hash.slice(1);
+        if (id) goTo(id);
+        else onScroll();
+      });
+
+      spy();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+  })();
+</script>

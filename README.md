@@ -44,7 +44,7 @@ Tabs:
 | `log` | `src/content/log/*.md` |
 | `projects` | `src/content/projects/*.md` |
 | `now` | `src/data/now.json` |
-| `resume` | `src/data/resume.json` |
+| `resume` | `public/resume.pdf` + `src/data/resumeFile.json` (upload only) |
 | `site` | `src/data/site.json` |
 
 The **publish** button runs `git add -A && git commit && git push`. It needs a
@@ -82,8 +82,12 @@ draft: false
 ```
 
 `now` is an array of `{ label, value }` rows — any number, delete what you aren't
-doing. `resume.json` is a header plus sections of `{ head, meta, body }` entries.
-`site.json` holds the prompt handle/host, name, bio and footer links.
+doing. `resume.json` is the structured resume that `/resume/` renders (it is no
+longer edited from the panel; change the file directly if the page content needs
+to change). The **resume** tab only uploads a PDF: it is written to
+`public/resume.pdf`, recorded in `src/data/resumeFile.json`, served at
+`/resume.pdf` and linked from `/resume/`. `site.json` holds the prompt
+handle/host, name, bio and footer links.
 
 ## Contributions
 
@@ -111,6 +115,8 @@ The workflow builds on every push to `main`, plus nightly and on manual dispatch
 
 ## Notes
 
+- Dark only. There is no light theme and no `prefers-color-scheme` switch; the
+  palette is fixed. Paper/print output for the resume is the only light surface.
 - The log currently contains **placeholder entries** beyond the five real ones
   (shell, Jot v3, writing the site, the skill suite, the subdomain). Edit or delete
   them in the admin panel — the `24` older titles are invented scaffolding, not

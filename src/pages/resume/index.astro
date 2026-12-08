@@ -4,6 +4,11 @@ import Prompt from '../../components/Prompt.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import site from '../../data/site.json';
 import resume from '../../data/resume.json';
+import resumeFile from '../../data/resumeFile.json';
+
+const resumeHref = resumeFile?.url
+  ? `${resumeFile.url}?v=${encodeURIComponent(resumeFile.uploaded ?? '')}`
+  : null;
 ---
 
 <Base
@@ -25,6 +30,12 @@ import resume from '../../data/resume.json';
         <span class="sep">|</span>
         <a href={resume.contact.linkedin} target="_blank" rel="noopener">linkedin</a>
       </div>
+
+      {resumeHref && (
+        <div class="resume-actions">
+          <a class="print-btn" href={resumeHref} download={resumeFile.name}>download pdf ↓</a>
+        </div>
+      )}
     </section>
 
     <p class="resume-summary">{resume.summary}</p>

@@ -1,7 +1,7 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-const state = { log: [], projects: [], now: [], resume: {}, site: {} };
+const state = { log: [], projects: [], now: [], site: {}, resumeFile: null };
 let editingLog = null;
 let editingProject = null;
 let currentTab = 'log';
@@ -64,13 +64,6 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-function move(list, index, delta, rerender) {
-  const target = index + delta;
-  if (target < 0 || target >= list.length) return;
-  [list[index], list[target]] = [list[target], list[index]];
-  rerender();
 }
 
 async function loadState() {
@@ -317,7 +310,7 @@ $('#now-save').addEventListener('click', async () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* resume                                                              */
+/* resume (upload only)                                                */
 /* ------------------------------------------------------------------ */
 
 function bind(object, key, input) {
@@ -327,111 +320,97 @@ function bind(object, key, input) {
   });
 }
 
-function bindResumeHeader() {
-  const resume = state.resume;
-  resume.contact = resume.contact ?? {};
-  bind(resume, 'name', $('#res-name'));
-  bind(resume, 'headline', $('#res-headline'));
-  bind(resume, 'summary', $('#res-summary'));
-  bind(resume.contact, 'location', $('#res-location'));
-  bind(resume.contact, 'email', $('#res-email'));
-  bind(resume.contact, 'github', $('#res-github'));
-  bind(resume.contact, 'linkedin', $('#res-linkedin'));
+function fmtSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+  if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+  return `${n} B`;
 }
 
-function entryField(label, value, onInput, multiline = false) {
-  const wrap = el('div');
-  wrap.append(el('span', 'label', label));
-  const input = multiline ? el('textarea') : el('input');
-  if (multiline) input.rows = 3;
-  else input.type = 'text';
-  input.value = value ?? '';
-  input.placeholder = label;
-  input.setAttribute('aria-label', label);
-  input.addEventListener('input', () => onInput(input.value));
-  wrap.append(input);
-  return wrap;
-}
+let pickedResume = null;
 
-function iconButton(symbol, title, onClick, danger = false) {
-  const button = el('button', 'icon' + (danger ? ' del' : ''), symbol);
-  button.type = 'button';
-  button.title = title;
-  button.setAttribute('aria-label', title);
-  button.addEventListener('click', onClick);
-  return button;
-}
-
-function makeEntry(section, entry, index) {
-  const card = el('div', 'entry-card');
-  const head = el('div', 'entry-head');
-  head.append(el('span', 'label', `entry ${index + 1}`));
-  head.append(iconButton('↑', 'move up', () => move(section.entries, index, -1, renderResume)));
-  head.append(iconButton('↓', 'move down', () => move(section.entries, index, 1, renderResume)));
-  head.append(iconButton('×', 'remove entry', () => {
-    section.entries.splice(index, 1);
-    renderResume();
-  }, true));
-  card.append(head);
-
-  card.append(entryField('head', entry.head, (value) => (entry.head = value)));
-  card.append(entryField('meta', entry.meta, (value) => (entry.meta = value)));
-  card.append(entryField('body', entry.body, (value) => (entry.body = value), true));
-  return card;
-}
-
-function renderResume() {
-  const sections = state.resume.sections ?? [];
-  const wrap = $('#resume-sections');
+function renderResumeFile() {
+  const meta = state.resumeFile;
+  const wrap = $('#resume-current');
   wrap.textContent = '';
+  $('#resume-remove').hidden = !meta;
+  $('#resume-count').textContent = meta ? `${meta.name} · ${fmtSize(meta.size)}` : 'no file';
 
-  sections.forEach((section, index) => {
-    const card = el('div', 'sec-card');
-    const head = el('div', 'sec-head');
+  if (!meta) {
+    wrap.append(el('span', 'empty', 'nothing uploaded yet — /resume/ still renders the html version.'));
+    return;
+  }
 
-    const title = el('input');
-    title.type = 'text';
-    title.value = section.title ?? '';
-    title.placeholder = 'section title';
-    title.setAttribute('aria-label', `section ${index + 1} title`);
-    title.addEventListener('input', () => (section.title = title.value));
+  const link = el('a', 'file-name', meta.name);
+  link.href = `http://localhost:4321${meta.url}?v=${encodeURIComponent(meta.uploaded ?? '')}`;
+  link.target = '_blank';
+  link.rel = 'noopener';
 
-    head.append(title);
-    head.append(iconButton('↑', 'move section up', () => move(sections, index, -1, renderResume)));
-    head.append(iconButton('↓', 'move section down', () => move(sections, index, 1, renderResume)));
-    head.append(iconButton('×', 'remove section', () => {
-      sections.splice(index, 1);
-      renderResume();
-    }, true));
-    card.append(head);
-
-    (section.entries ?? []).forEach((entry, entryIndex) => {
-      card.append(makeEntry(section, entry, entryIndex));
-    });
-
-    const addEntry = el('button', 'ghost', '+ entry');
-    addEntry.type = 'button';
-    addEntry.addEventListener('click', () => {
-      section.entries = section.entries ?? [];
-      section.entries.push({ head: '', meta: '', body: '' });
-      renderResume();
-    });
-    card.append(addEntry);
-
-    wrap.append(card);
-  });
+  wrap.append(link);
+  wrap.append(el('span', 'file-meta', `${fmtSize(meta.size)} · uploaded ${fmtDate(String(meta.uploaded ?? '').slice(0, 10))}`));
 }
 
-$('#resume-add-section').addEventListener('click', () => {
-  state.resume.sections = state.resume.sections ?? [];
-  state.resume.sections.push({ title: 'new section', entries: [] });
-  renderResume();
+function pickResume(file) {
+  pickedResume = file ?? null;
+  $('#resume-picked').textContent = pickedResume
+    ? `${pickedResume.name} · ${fmtSize(pickedResume.size)}`
+    : 'choose a pdf — or drop it here';
+  $('#resume-upload').disabled = !pickedResume;
+}
+
+$('#resume-input').addEventListener('change', (event) => pickResume(event.target.files?.[0]));
+
+const resumeDrop = $('#resume-drop');
+['dragenter', 'dragover'].forEach((type) => {
+  resumeDrop.addEventListener(type, (event) => {
+    event.preventDefault();
+    resumeDrop.classList.add('over');
+  });
+});
+['dragleave', 'drop'].forEach((type) => {
+  resumeDrop.addEventListener(type, (event) => {
+    event.preventDefault();
+    resumeDrop.classList.remove('over');
+  });
+});
+resumeDrop.addEventListener('drop', (event) => pickResume(event.dataTransfer?.files?.[0]));
+
+$('#resume-upload').addEventListener('click', async () => {
+  if (!pickedResume) return;
+  const button = $('#resume-upload');
+  button.disabled = true;
+
+  try {
+    const response = await fetch('/api/resume-file', {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/pdf',
+        'x-filename': encodeURIComponent(pickedResume.name),
+      },
+      body: pickedResume,
+    });
+    const meta = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(meta?.error || 'upload failed');
+
+    state.resumeFile = meta;
+    $('#resume-input').value = '';
+    pickResume(null);
+    renderResumeFile();
+    toast('resume uploaded');
+  } catch (error) {
+    button.disabled = false;
+    toast(error.message, false);
+  }
 });
 
-$('#resume-save').addEventListener('click', async () => {
+$('#resume-remove').addEventListener('click', async () => {
+  if (!confirm('remove the uploaded resume?')) return;
+
   try {
-    state.resume = await api('/api/resume', { method: 'PUT', body: state.resume });
-    toast('resume saved');
+    await api('/api/resume-file', { method: 'DELETE' });
+    state.resumeFile = null;
+    renderResumeFile();
+    toast('resume removed');
   } catch (error) {
     toast(error.message, false);
   }
@@ -476,7 +455,7 @@ $$('.tabs button').forEach((button) => {
   button.addEventListener('click', () => {
     showTab(button.dataset.tab);
     history.replaceState(null, '', `#${button.dataset.tab}`);
-    if (button.dataset.tab === 'resume') renderResume();
+    if (button.dataset.tab === 'resume') renderResumeFile();
     if (button.dataset.tab === 'now') renderNow();
   });
 });
@@ -513,12 +492,11 @@ document.addEventListener('keydown', (event) => {
 (async function init() {
   try {
     await loadState();
-    bindResumeHeader();
     bindSite();
     renderLog();
     renderProjects();
     renderNow();
-    renderResume();
+    renderResumeFile();
     fillLog(null);
     fillProject(null);
     const fromHash = location.hash.slice(1);
