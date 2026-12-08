@@ -432,7 +432,7 @@ a.rv:hover { color: var(--accent); }
   .more { padding-left: 17px; }
   .more.project-more { padding-left: 24px; }
   .more.project-more::before { left: 5px; width: 16px; }
-  .trow { grid-template-columns: 26px minmax(0, 1fr); }
+  .trow { grid-template-columns: 38px minmax(0, 1fr); }
   .trow > div { min-width: 0; }
   .tname { overflow-wrap: anywhere; }
   .tdesc { font-size: 12px; overflow-wrap: anywhere; }
@@ -441,6 +441,8 @@ a.rv:hover { color: var(--accent); }
   .resume-row { flex-wrap: wrap; }
   .resume-name { overflow-wrap: anywhere; }
   .resume-summary, .rentry .rbody { overflow-wrap: anywhere; }
+  .pfoot-prompt { flex-basis: 100%; }
+  .pfoot .sep { display: none; }
 }
 
 @media (max-width: 360px) {
