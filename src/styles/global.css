@@ -391,7 +391,7 @@ a.rv:hover { color: var(--accent); }
     grid-template-columns: minmax(0, 1fr) 42px;
     align-items: center;
     gap: 0 10px;
-    padding: 7px 0;
+    padding: 7px 22px;
   }
   .bar-in .prompt { min-width: 0; font-size: 12px; }
   .menu-toggle {
@@ -439,7 +439,8 @@ a.rv:hover { color: var(--accent); }
 }
 
 @media (max-width: 360px) {
-  .wrap { padding-right: 13px; padding-left: 13px; }
+  .wrap { padding-right: 16px; padding-left: 16px; }
+  .bar-in { padding-right: 20px; padding-left: 20px; }
   .bar-in .prompt { font-size: 11px; }
   .sect { font-size: 15px; }
   .sect .tail { font-size: 9px; }
