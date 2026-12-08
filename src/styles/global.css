@@ -122,10 +122,11 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
   border-left: 1px solid var(--graph);
 }
 .commit::before {
-  content: "*"; position: absolute; left: -4px; top: -6px;
-  width: 9px; text-align: center;
+  content: "*"; position: absolute; left: -4px; top: 0;
+  display: flex; align-items: center; justify-content: center;
+  width: 9px; height: 20px;
   color: var(--accent); background: var(--bg);
-  font-size: 16px; line-height: 1.5;
+  font-size: 14px; line-height: 1;
 }
 .chead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12px; }
 .hash { color: var(--warm); }
@@ -247,6 +248,7 @@ a.rv:hover { color: var(--accent); }
   margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line);
   font-size: 13px;
 }
+.pfoot-prompt { display: inline-flex; white-space: nowrap; }
 .pfoot a { color: var(--dim); transition: color .12s; }
 .pfoot a:hover { color: var(--accent); }
 .pfoot .sep { color: var(--line); }
