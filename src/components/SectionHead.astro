@@ -1,0 +1,13 @@
+---
+interface Props {
+  title: string;
+  tail?: string;
+}
+
+const { title, tail } = Astro.props;
+---
+
+<div class="sect">
+  <span><span class="d">##</span> {title}</span>
+  {tail && <span class="tail">{tail}</span>}
+</div>

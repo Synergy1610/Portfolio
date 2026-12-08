@@ -1,0 +1,14 @@
+---
+import site from '../data/site.json';
+
+interface Props {
+  cmd: string;
+}
+
+const { cmd } = Astro.props;
+---
+
+<div class="pl">
+  <span class="u">{site.handle}</span><span class="d">@</span><span class="h">{site.host}</span><span class="d">:~$</span>{' '}
+  <span class="c">{cmd}</span>
+</div>

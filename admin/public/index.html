@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>admin — soorya@runs-on.dev</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="u">soorya</span><span class="d">@</span><span class="h">runs-on.dev</span><span class="d">:~$</span> <span class="b">admin</span></div>
+
+  <nav class="tabs" aria-label="sections">
+    <button type="button" data-tab="log" class="on">log</button>
+    <button type="button" data-tab="projects">projects</button>
+    <button type="button" data-tab="now">now</button>
+    <button type="button" data-tab="resume">resume</button>
+    <button type="button" data-tab="site">site</button>
+  </nav>
+
+  <div class="top-actions">
+    <a href="http://127.0.0.1:4321/" target="_blank" rel="noopener" title="needs npm run dev">view site ↗</a>
+    <button type="button" id="publish" class="primary">publish</button>
+  </div>
+</header>
+
+<main>
+  <p class="hint">
+    edits write straight to <code>src/content</code> and <code>src/data</code>.
+    keep <code>npm run dev</code> running in another terminal to preview — publish commits and pushes.
+  </p>
+
+  <!-- log -->
+  <section class="panel on" data-panel="log">
+    <div class="panel-head">
+      <h2>log</h2>
+      <div class="panel-actions">
+        <span id="log-count" class="count"></span>
+        <button type="button" class="primary" id="log-new">+ new entry</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="list" id="log-list"></div>
+
+      <form class="editor" id="log-form" autocomplete="off">
+        <div class="editor-head">
+          <span id="log-mode">new entry</span>
+          <button type="button" class="ghost" id="log-cancel">close</button>
+        </div>
+
+        <label>date
+          <input type="text" name="date" required placeholder="dd-mm-yyyy" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" inputmode="numeric">
+        </label>
+        <label>title
+          <input type="text" name="title" required placeholder="what happened">
+        </label>
+        <label>summary
+          <textarea name="summary" rows="7" required placeholder="one paragraph. backticks render as code."></textarea>
+        </label>
+        <label class="check"><input type="checkbox" name="draft"> draft (hidden from the site)</label>
+
+        <div class="form-actions">
+          <button type="submit" class="primary" data-save>save</button>
+          <button type="button" class="danger" id="log-delete" hidden>delete</button>
+        </div>
+        <p class="form-hint">the summary <em>is</em> the entry. keep it short.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- projects -->
+  <section class="panel" data-panel="projects">
+    <div class="panel-head">
+      <h2>projects</h2>
+      <div class="panel-actions">
+        <span id="project-count" class="count"></span>
+        <button type="button" class="primary" id="project-new">+ new project</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="list" id="project-list"></div>
+
+      <form class="editor" id="project-form" autocomplete="off">
+        <div class="editor-head">
+          <span id="project-mode">new project</span>
+          <button type="button" class="ghost" id="project-cancel">close</button>
+        </div>
+
+        <label>name
+          <input type="text" name="name" required placeholder="repo-name">
+        </label>
+        <label>description
+          <textarea name="description" rows="4" required></textarea>
+        </label>
+        <label>stack
+          <input type="text" name="stack" placeholder="qml · rust · kotlin">
+        </label>
+        <label>url
+          <input type="url" name="url" placeholder="https://github.com/Synergy1610/...">
+        </label>
+        <div class="two">
+          <label>status
+            <select name="status">
+              <option value="shipped">shipped</option>
+              <option value="wip">wip</option>
+              <option value="hackathon">hackathon</option>
+              <option value="shelved">shelved</option>
+            </select>
+          </label>
+          <label>order
+            <input type="number" name="order" min="0" step="1">
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="draft"> draft (hidden from the site)</label>
+
+        <div class="form-actions">
+          <button type="submit" class="primary" data-save>save</button>
+          <button type="button" class="danger" id="project-delete" hidden>delete</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- now -->
+  <section class="panel" data-panel="now">
+    <div class="panel-head">
+      <h2>now</h2>
+      <div class="panel-actions">
+        <button type="button" class="ghost" id="now-add">+ row</button>
+        <button type="button" class="primary" data-save id="now-save">save</button>
+      </div>
+    </div>
+    <p class="hint">any number of rows. label on the left, value on the right. remove what you aren't doing.</p>
+    <div id="now-rows" class="rows"></div>
+  </section>
+
+  <!-- resume -->
+  <section class="panel" data-panel="resume">
+    <div class="panel-head">
+      <h2>resume</h2>
+      <div class="panel-actions">
+        <button type="button" class="primary" data-save id="resume-save">save</button>
+      </div>
+    </div>
+    <p class="hint">rendered at <code>/resume/</code> and printable to pdf. fields save in place.</p>
+
+    <div class="card">
+      <h3>header</h3>
+      <div class="two">
+        <label>name<input type="text" id="res-name"></label>
+        <label>headline<input type="text" id="res-headline"></label>
+      </div>
+      <label>summary<textarea id="res-summary" rows="4"></textarea></label>
+      <div class="three">
+        <label>location<input type="text" id="res-location"></label>
+        <label>email<input type="text" id="res-email"></label>
+        <label>github<input type="text" id="res-github"></label>
+      </div>
+      <label>linkedin<input type="text" id="res-linkedin"></label>
+    </div>
+
+    <div id="resume-sections"></div>
+    <button type="button" class="ghost add-section" id="resume-add-section">+ section</button>
+  </section>
+
+  <!-- site -->
+  <section class="panel" data-panel="site">
+    <div class="panel-head">
+      <h2>site</h2>
+      <div class="panel-actions">
+        <button type="button" class="primary" data-save id="site-save">save</button>
+      </div>
+    </div>
+    <p class="hint">the hero prompt, bio and footer links.</p>
+
+    <div class="card">
+      <div class="two">
+        <label>handle<input type="text" id="site-handle"></label>
+        <label>host<input type="text" id="site-host"></label>
+      </div>
+      <label>name<input type="text" id="site-name"></label>
+      <label>bio<textarea id="site-bio" rows="4"></textarea></label>
+      <div class="two">
+        <label>email<input type="text" id="site-email"></label>
+        <label>resume updated<input type="text" id="site-resume-updated" placeholder="12-2026"></label>
+      </div>
+      <div class="two">
+        <label>github<input type="text" id="site-github"></label>
+        <label>linkedin<input type="text" id="site-linkedin"></label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="publish-dialog">
+  <div class="dialog-head">
+    <span>publish</span>
+    <button type="button" class="ghost" id="publish-close">close</button>
+  </div>
+  <pre id="publish-output">running…</pre>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

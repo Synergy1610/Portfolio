@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Prompt from '../components/Prompt.astro';
+---
+
+<Base title="404 — soorya@runs-on.dev" description="No such file or directory.">
+  <div class="wrap">
+    <section class="notfound">
+      <Prompt cmd="cat ./this-page" />
+      <div class="nf-title">404: no such file or directory</div>
+      <p class="nf-body">
+        the path <code>{Astro.url.pathname}</code> doesn't exist. it may have been moved,
+        renamed, or never written in the first place.
+      </p>
+      <a class="back" href="/" style="margin-top:22px">← back to the latest</a>
+    </section>
+  </div>
+</Base>

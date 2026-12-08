@@ -1,0 +1,87 @@
+{
+  "name": "Sooryakiran Edathadan",
+  "headline": "Computer Science Student · Software, Linux & AI",
+  "summary": "First-year Computer Science student at UVCE with a practical interest in software development, Linux, networking and applied AI. Comfortable working in Linux environments and collaborating through Git/GitHub. Hands-on with AI-assisted development tools and agent workflows, with experience guiding projects from requirements and planning through iteration and testing. Building programming fundamentals in Python and C.",
+  "contact": {
+    "location": "Bengaluru, India",
+    "email": "sooryakiran.edathadan@gmail.com",
+    "github": "https://github.com/Synergy1610",
+    "linkedin": "https://linkedin.com/in/sooryakiran-edathadan/"
+  },
+  "sections": [
+    {
+      "title": "education",
+      "entries": [
+        {
+          "head": "B.Tech — Computer Science & Engineering",
+          "meta": "University Visvesvaraya College of Engineering (UVCE), Bengaluru · 2026–2030 (expected)",
+          "body": "Admission via KCET counselling."
+        }
+      ]
+    },
+    {
+      "title": "technical skills",
+      "entries": [
+        { "head": "Programming", "meta": "", "body": "Python — basic; C — currently learning; HTML/CSS — basic." },
+        { "head": "Systems", "meta": "", "body": "Linux — comfortable with daily use, configuration and troubleshooting; Bash/command line; VMware virtual machines." },
+        { "head": "Developer workflow", "meta": "", "body": "Git/GitHub — comfortable with repositories, branches, pull requests, merge conflicts and collaborative workflows." },
+        { "head": "AI development", "meta": "", "body": "Hands-on with OpenCode, AI coding agents, prompt-driven project planning, reusable agent skills and multi-agent workflows." },
+        { "head": "Networking foundations", "meta": "", "body": "OSI model, Layer 2/3 concepts, encapsulation, TCP/UDP, ports, subnetting, ARP, public/private IP addressing and DNS." }
+      ]
+    },
+    {
+      "title": "selected projects",
+      "entries": [
+        {
+          "head": "Jot — local-first scratchpad for Linux desktop and Android",
+          "meta": "Qt 6/QML · Rust · Kotlin · Jetpack Compose",
+          "body": "Completed and released a lightweight scratchpad for quick note capture across Linux desktop and Android. Desktop uses Qt 6/QML with a shared Rust core, CLI controls and Hyprland integration; Android uses Kotlin and Jetpack Compose. Local-first notes with Supabase cloud backup and explicit transfer controls."
+        },
+        {
+          "head": "LabLink — campus laboratory resource-sharing platform",
+          "meta": "Node.js · Express · EJS · SQLite",
+          "body": "AI-assisted prototype developed for PromptWars 2026. Equipment discovery, slot booking, project-based access requests, faculty approvals and scheduling-conflict recommendations, with an optional Gemini-assisted matching flow."
+        },
+        {
+          "head": "TreeTrack — Android campus events and deadlines app",
+          "meta": "Kotlin · Jetpack Compose",
+          "body": "AI-assisted Android project for organizing campus events, deadlines and announcement links. Explored announcement parsing, event/deadline extraction, list and calendar views, reminders, notes and local storage."
+        },
+        {
+          "head": "Repeat-demand prediction — applied ML hackathon project",
+          "meta": "Python · scikit-learn",
+          "body": "AI-assisted prototype developed during a six-hour Applied ML hackathon. Customer-history features and repeat-purchase prediction using a Random Forest approach, with customer-disjoint validation and attention to data leakage."
+        }
+      ]
+    },
+    {
+      "title": "experience & learning",
+      "entries": [
+        {
+          "head": "AI development & collaboration",
+          "meta": "",
+          "body": "Built a reusable OpenCode skill suite for project interviews, planning and scaffolding, and a multi-agent workflow where independent coding agents coordinate through shared specs, role instructions, Git branches and pull requests. AI tools are used as implementation assistance; the focus is requirements, structure, review, testing and integration."
+        },
+        {
+          "head": "Linux, networking & security",
+          "meta": "",
+          "body": "Daily Omarchy/Arch-based Linux; experience with Fedora, Kali and WSL. Completed all 34 OverTheWire Bandit levels and the Practical Networking course. Guided a beginner through installing and configuring CachyOS with Hyprland."
+        },
+        {
+          "head": "PC building & troubleshooting",
+          "meta": "",
+          "body": "Built two desktop PCs. Diagnosed recurring SSD failures and traced the issue to the power supply."
+        }
+      ]
+    },
+    {
+      "title": "hackathons & achievements",
+      "entries": [
+        { "head": "PromptWars 2026", "meta": "11th of 336", "body": "Individual participant; built the LabLink prototype." },
+        { "head": "KSIT Applied ML Hackathon", "meta": "November 2026", "body": "Six-hour event; developed a repeat-demand prediction prototype." },
+        { "head": "Young Investors Fellowship Program", "meta": "Top 90 · Hansraj College, University of Delhi", "body": "" },
+        { "head": "Taekwondo", "meta": "Black belt · state-level competitor", "body": "Continued interest in kickboxing and calisthenics." }
+      ]
+    }
+  ]
+}

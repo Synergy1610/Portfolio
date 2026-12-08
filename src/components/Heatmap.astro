@@ -1,0 +1,24 @@
+---
+import contributions from '../data/contributions.json';
+
+const days = [...contributions.days].sort((a, b) => a.date.localeCompare(b.date));
+---
+
+<div class="heat-wrap">
+  <div
+    class="grid"
+    role="img"
+    aria-label={`${contributions.total} contributions in ${contributions.year}`}
+  >
+    {days.map((d) => (
+      <span class="cell" data-l={d.level} title={`${d.count} on ${d.date}`}></span>
+    ))}
+  </div>
+</div>
+<div class="legend" aria-hidden="true">
+  <span>less</span>
+  <span class="cell" data-l="0"></span><span class="cell" data-l="1"></span>
+  <span class="cell" data-l="2"></span><span class="cell" data-l="3"></span>
+  <span class="cell" data-l="4"></span>
+  <span>more</span>
+</div>

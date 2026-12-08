@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import Prompt from '../../components/Prompt.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import site from '../../data/site.json';
+import resume from '../../data/resume.json';
+---
+
+<Base
+  title={`${site.handle}@${site.host}:~$ cat resume`}
+  description={`${resume.name} — ${resume.headline}`}
+  active="resume"
+>
+  <div class="wrap resume-page">
+    <section class="resume-head">
+      <Prompt cmd="cat resume" />
+      <h1 class="resume-name">{resume.name}</h1>
+      <div class="resume-headline">{resume.headline}</div>
+      <div class="resume-contact">
+        <span>{resume.contact.location}</span>
+        <span class="sep">|</span>
+        <a href={`mailto:${resume.contact.email}`}>{resume.contact.email}</a>
+        <span class="sep">|</span>
+        <a href={resume.contact.github} target="_blank" rel="noopener">github</a>
+        <span class="sep">|</span>
+        <a href={resume.contact.linkedin} target="_blank" rel="noopener">linkedin</a>
+      </div>
+    </section>
+
+    <p class="resume-summary">{resume.summary}</p>
+
+    {resume.sections.map((section) => (
+      <section class="resume-sec">
+        <h2>{section.title}</h2>
+        {section.entries.map((entry) => (
+          <div class="rentry">
+            {entry.head && <div class="rhead">{entry.head}</div>}
+            {entry.meta && <div class="rmeta">{entry.meta}</div>}
+            {entry.body && <p class="rbody">{entry.body}</p>}
+          </div>
+        ))}
+      </section>
+    ))}
+
+    <div class="print-row">
+      <button class="print-btn" type="button" onclick="window.print()">print / save as pdf</button>
+    </div>
+
+    <div class="foot">
+      <a class="back" href="/">← back to the latest</a>
+      <SiteFooter />
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,66 @@
+---
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '../styles/global.css';
+import SiteNav from '../components/SiteNav.astro';
+import site from '../data/site.json';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: 'log' | 'resume' | '';
+}
+
+const {
+  title,
+  description = `${site.name} — a log of things built, broken and learned.`,
+  active = '',
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://soorya.runs-on.dev');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0c0b0c" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="soorya@runs-on.dev — log" href="/rss.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="soorya@runs-on.dev" />
+    <meta name="twitter:card" content="summary" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">skip to content</a>
+    <SiteNav active={active} />
+    <main id="main">
+      <slot />
+    </main>
+    <script is:inline>
+      (function () {
+        var el = document.getElementById('clock');
+        if (!el) return;
+        function tick() {
+          el.textContent = new Date().toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Asia/Kolkata',
+          });
+        }
+        tick();
+        setInterval(tick, 30000);
+      })();
+    </script>
+  </body>
+</html>

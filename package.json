@@ -1,0 +1,21 @@
+{
+  "name": "soorya-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/fetch-contributions.mjs && astro build",
+    "preview": "astro preview",
+    "admin": "node admin/server.mjs",
+    "fetch:contrib": "node scripts/fetch-contributions.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "astro": "^7.4.14"
+  }
+}

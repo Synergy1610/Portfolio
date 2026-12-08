@@ -1,0 +1,138 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Prompt from '../../components/Prompt.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import site from '../../data/site.json';
+import {
+  fmtDate,
+  fmtMonth,
+  inline,
+  isoDate,
+  monthName,
+  plural,
+  shortHash,
+} from '../../lib/format';
+
+type Entry = CollectionEntry<'log'>;
+
+const entries = (await getCollection('log'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const years = [...new Set(entries.map((entry) => entry.data.date.getUTCFullYear()))].sort((a, b) => b - a);
+
+const groups = years.map((year) => {
+  const inYear = entries.filter((entry) => entry.data.date.getUTCFullYear() === year);
+  const months = new Map<number, Entry[]>();
+
+  for (const entry of inYear) {
+    const month = entry.data.date.getUTCMonth();
+    const list = months.get(month) ?? [];
+    list.push(entry);
+    months.set(month, list);
+  }
+
+  return {
+    year,
+    months: [...months.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .map(([month, list]) => ({
+        month,
+        name: monthName(list[0].data.date),
+        label: fmtMonth(list[0].data.date),
+        entries: list,
+      })),
+  };
+});
+
+const oldest = entries[entries.length - 1];
+---
+
+<Base
+  title={`${site.handle}@${site.host}:~$ git log --oneline --all`}
+  description="Every log entry, newest first."
+  active="log"
+>
+  <div class="wrap">
+    <section class="ahero">
+      <Prompt cmd="git log --oneline --all | wc -l" />
+      <div class="count">{entries.length}</div>
+      <div class="comment"># every entry since {fmtDate(oldest.data.date)} · newest first</div>
+    </section>
+
+    <div class="since" role="group" aria-label="filter by year">
+      <span class="lbl">--since=</span>
+      <a href="#" class="on" data-year="all">all</a>
+      {years.map((year) => (
+        <a href="#" data-year={String(year)}>{year}</a>
+      ))}
+    </div>
+
+    {groups.map((group) => (
+      <div class="month" data-year={String(group.year)}>
+        {group.months.map((month) => (
+          <Fragment>
+            <div class="msep">
+              <span>{month.label}</span>
+              <span class="mn">{month.name}</span>
+              <span class="n">{plural(month.entries.length)}</span>
+            </div>
+
+            {month.entries.map((entry) => (
+              <details class="erow" id={entry.id}>
+                <summary class="row">
+                  <span class="g">*</span>
+                  <span class="hash">{shortHash(entry.id)}</span>
+                  <time datetime={isoDate(entry.data.date)}>{fmtDate(entry.data.date)}</time>
+                  <span class="t">{entry.data.title}</span>
+                </summary>
+                <div class="body">
+                  <p set:html={inline(entry.data.summary)}></p>
+                </div>
+              </details>
+            ))}
+          </Fragment>
+        ))}
+      </div>
+    ))}
+
+    <div class="foot">
+      <a class="back" href="/">← back to the latest</a>
+      <SiteFooter />
+    </div>
+  </div>
+</Base>
+
+<script is:inline>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.since a'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.month'));
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function (event) {
+        event.preventDefault();
+        var year = tab.getAttribute('data-year');
+        tabs.forEach(function (other) { other.classList.toggle('on', other === tab); });
+        groups.forEach(function (group) {
+          group.hidden = year !== 'all' && group.getAttribute('data-year') !== year;
+        });
+        document.querySelectorAll('.erow[open]').forEach(function (row) {
+          var month = row.closest('.month');
+          if (month && month.hidden) row.open = false;
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  })();
+
+  (function () {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.erow'));
+    rows.forEach(function (row) {
+      row.addEventListener('toggle', function () {
+        if (!row.open) return;
+        rows.forEach(function (other) { if (other !== row) other.open = false; });
+      });
+    });
+  })();
+</script>

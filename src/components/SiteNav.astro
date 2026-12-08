@@ -1,0 +1,23 @@
+---
+import site from '../data/site.json';
+
+interface Props {
+  active?: 'log' | 'resume' | '';
+}
+
+const { active = '' } = Astro.props;
+const logHref = active === 'log' ? '/log/' : '/#log';
+---
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="prompt" href="/"><span class="u">{site.handle}</span><span class="d">@</span><span class="h">{site.host}</span><span class="d">:~$</span></a>
+    <nav>
+      <a href="/#now">now</a>
+      <a class={active === 'log' ? 'on' : ''} href={logHref}><span class="star">*</span> log</a>
+      <a href="/#projects">projects</a>
+      <a class={active === 'resume' ? 'on' : ''} href="/resume/">resume</a>
+    </nav>
+    <span class="clock"><span id="clock">--:--</span> IST</span>
+  </div>
+</header>
