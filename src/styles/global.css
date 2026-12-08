@@ -157,7 +157,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 .more a .ar { color: var(--accent); }
 .more.flat { padding-left: 0; }
 .more.flat::before { display: none; }
-.more.project-more { margin-top: 12px; padding-left: 30px; }
+.more.project-more { padding-left: 30px; }
 .more.project-more::before {
   left: 5px; width: 25px;
   border-left: 0;
@@ -168,6 +168,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 .archive-tree { margin-top: 38px; }
 .project-list { position: relative; margin-top: 14px; }
 .project-list > .tree { margin-top: 0; }
+.project-list.has-more > .tree { margin-bottom: 21px; }
 .project-list.has-more::before,
 .archive-tree::before {
   content: ""; position: absolute; left: 5px; top: 0; bottom: 0;
@@ -429,7 +430,8 @@ a.rv:hover { color: var(--accent); }
   .commit { padding-left: 17px; }
   .commit p { font-size: 13px; overflow-wrap: anywhere; }
   .more { padding-left: 17px; }
-  .more.project-more { margin-top: 10px; padding-left: 24px; }
+  .project-list.has-more > .tree { margin-bottom: 21px; }
+  .more.project-more { padding-left: 24px; }
   .more.project-more::before { left: 5px; width: 19px; }
   .trow { grid-template-columns: 26px minmax(0, 1fr); }
   .trow > div { min-width: 0; }
