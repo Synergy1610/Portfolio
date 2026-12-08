@@ -64,11 +64,11 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
 }
 .bar-in {
   display: flex; align-items: center; justify-content: space-between;
-  max-width: 1440px; gap: 16px; height: 44px; font-size: 13px;
+  max-width: 1200px; gap: 16px; height: 44px; font-size: 13px;
 }
 .bar-in .prompt { white-space: nowrap; }
 .menu-toggle { display: none; }
-.bar-in nav { display: flex; gap: 2px; }
+.bar-in nav { display: flex; gap: 2px; margin-left: clamp(24px, 5vw, 72px); }
 .bar-in nav a {
   padding: 2px 8px; border: 1px solid transparent;
   color: var(--dim); white-space: nowrap;
@@ -368,7 +368,7 @@ a.rv:hover { color: var(--accent); }
    ============================================================ */
 @media (max-width: 700px) {
   .bar-in { height: auto; flex-wrap: wrap; padding: 9px 0 8px; gap: 4px 14px; }
-  .bar-in nav { order: 3; width: 100%; gap: 4px; font-size: 12px; }
+  .bar-in nav { order: 3; width: 100%; gap: 4px; margin: 0; font-size: 12px; }
   .bar-in nav a { padding: 2px 6px; }
   .bar-in .clock { display: none; }
   .hero { padding-top: 34px; }
@@ -407,7 +407,7 @@ a.rv:hover { color: var(--accent); }
   .bar.menu-open .menu-toggle span:last-child { transform: translateY(-5px) rotate(-45deg); }
   .bar-in nav {
     display: none; grid-column: 1 / -1; grid-row: 2;
-    width: auto; margin-top: 7px; padding-top: 5px;
+    width: auto; margin: 7px 0 0; padding-top: 5px;
     flex-direction: column; align-items: stretch; gap: 2px;
     border-top: 1px solid var(--line);
   }
