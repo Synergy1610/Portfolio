@@ -122,6 +122,7 @@ code { background: #171415; color: var(--bright); padding: 0 4px; font-size: .94
   position: relative; padding: 0 0 30px 22px;
   border-left: 1px solid var(--graph);
 }
+.log .commit:last-of-type { padding-bottom: 9px; }
 .commit::before {
   content: "*"; position: absolute; left: -4px; top: 0;
   display: flex; align-items: center; justify-content: center;
