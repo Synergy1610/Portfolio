@@ -82,7 +82,7 @@ const resumeUpdated = resumeFile?.uploaded
       <div class={`project-list${hasMoreProjects ? ' has-more' : ''}`}>
         <div class="tree">
           {projects.map((project, i) => (
-            <ProjectRow project={project} last={i === projects.length - 1 && !hasMoreProjects} />
+            <ProjectRow project={project} />
           ))}
         </div>
 

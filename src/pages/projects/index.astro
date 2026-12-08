@@ -25,7 +25,7 @@ const projects = (await getCollection('projects'))
 
     <div class="tree archive-tree">
       {projects.map((project, i) => (
-        <ProjectRow project={project} last={i === projects.length - 1} />
+        <ProjectRow project={project} />
       ))}
     </div>
 

@@ -3,10 +3,9 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  last?: boolean;
 }
 
-const { project, last = false } = Astro.props;
+const { project } = Astro.props;
 
 const statusClass: Record<string, string> = {
   shipped: 'sh',
@@ -17,7 +16,7 @@ const statusClass: Record<string, string> = {
 ---
 
 <div class="trow">
-  <span class="tconn">{last ? '└──' : '├──'}</span>
+  <span class="tconn">──</span>
   <div>
     {project.data.url ? (
       <a class="tname" href={project.data.url} target="_blank" rel="noopener">{project.data.name}/</a>
